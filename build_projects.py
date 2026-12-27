@@ -5,7 +5,7 @@
 كل رقم في الصفحة محسوب من المحتوى نفسه (عدد الكروت وحالاتها)، ومفيش رقم مكتوب بالإيد.
 الأغلفة لقطات شاشة حقيقية من اللينك الأساسي لكل مشروع (CAPS/<sha1>.png).
 """
-import json, os, hashlib, html, datetime
+import json, os, re, hashlib, html, datetime
 from PIL import Image, ImageStat
 
 B = os.path.dirname(os.path.abspath(__file__))
@@ -17,6 +17,7 @@ os.makedirs(COV, exist_ok=True)
 
 ST = {"ok": "شغال", "wip": "بيتعمل", "wait": "مستني جيمي", "stop": "متوقف"}
 GOOD_HOSTS = ("gamal215.github.io", "pages.dev", "itch.io")
+BAD_HOSTS = ("orcid.org", "youtu.be", "youtube.com")
 
 def esc(s):
     return html.escape(s, quote=True)
@@ -44,7 +45,7 @@ def shot(url):
     return "covers/" + k + ".webp"
 
 def pick_cover(item):
-    links = [u for u, _ in item["links"] if u.startswith("http")]
+    links = [u for u, _ in item["links"] if u.startswith("http") and not any(b in u for b in BAD_HOSTS)]
     for pref in (True, False):
         for u in links:
             if (any(h in u for h in GOOD_HOSTS)) != pref:
@@ -67,10 +68,15 @@ def card(i):
     links = i["links"]
     primary = links[0] if links else None
     others = links[1:]
-    media = (f'<a class="cv" href="{esc(primary[0])}" target="_blank" rel="noopener"><img src="{cov}" '
-             f'alt="{esc(i["title"])}" loading="lazy" width="640" height="360"></a>' if cov
-             else f'<a class="cv none" href="{esc(primary[0]) if primary else "#"}" target="_blank" rel="noopener">'
-                  f'<span>{esc(i["title"][:1])}</span></a>')
+    host = re.sub(r'^https?://(www\.)?', '', primary[0]).split('/')[0] if primary else ""
+    if cov:
+        media = (f'<a class="cv" href="{esc(primary[0])}" target="_blank" rel="noopener">'
+                 f'<img src="{cov}" alt="{esc(i["title"])}" loading="lazy" width="640" height="360"></a>')
+    elif primary:
+        media = (f'<a class="cv none" href="{esc(primary[0])}" target="_blank" rel="noopener">'
+                 f'<span>{esc(host)}</span></a>')
+    else:
+        media = '<div class="cv none"><span>لسه مفيش لينك</span></div>'
     lk = "".join(f'<a class="ln" href="{esc(u)}" target="_blank" rel="noopener">{esc(t)} ↗</a>' for u, t in others)
     return (f'<article class="card {i["st"]}">{media}<div class="body">'
             f'<div class="top"><h3>{esc(i["title"])}</h3><span class="pill {i["st"]}">{esc(ST.get(i["st"], i["status"]))}</span></div>'
@@ -137,7 +143,7 @@ main{{padding:8px 0 40px}}
 .cv{{display:block;aspect-ratio:16/9;background:#efe9dd;overflow:hidden}}
 .cv img{{width:100%;height:100%;object-fit:cover;display:block}}
 .cv.none{{display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#efe9dd,#e3dbc9)}}
-.cv.none span{{font-size:2.2rem;font-weight:800;color:#a99b80}}
+.cv.none span{{font-size:.95rem;font-weight:700;color:#a99b80;direction:ltr;letter-spacing:.04em}}
 .card .body{{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}}
 .card .top{{display:flex;align-items:flex-start;gap:8px;justify-content:space-between}}
 .card .top h3{{margin:0;font-size:1.02rem;line-height:1.35}}
