@@ -61,6 +61,15 @@ footer .row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
 footer a{color:#1f6b4f}
 #hint{display:none;color:#8a7f6a;padding:22px 0}
 @media(max-width:520px){.grid{grid-template-columns:1fr}}
+
+/* ---- polish v1: ضوء ناعم، حبيبة ورق، عمق ---- */
+:root{--sh-a:0 1px 2px rgba(30,24,14,.05);--sh-b:0 12px 28px -16px rgba(30,24,14,.42);--sh-in:inset 0 1px 0 rgba(255,255,255,.8)}
+body{background:radial-gradient(140% 70% at 50% -10%,#fffdf7 0%,rgba(255,253,247,0) 60%) fixed,var(--paper)}
+body::after{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;opacity:.045;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='120' height='120' filter='url(%23g)'/></svg>");background-size:120px 120px;mix-blend-mode:multiply}
+.card,
+.stat,
+.jump a{box-shadow:var(--sh-a),var(--sh-b),var(--sh-in)}
+.go{box-shadow:0 8px 20px -10px rgba(31,107,79,.65),inset 0 1px 0 rgba(255,255,255,.2)}
 </style>
 </head>
 <body>
